@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Scoring Model | CodeAlpha</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body>
+<header><span class="badge">CODEALPHA · MACHINE LEARNING</span><h1>Credit Scoring Model</h1>
+<p>Educational machine-learning demo for exploring credit profiles.</p></header>
+<main class="layout">
+<section class="card"><h2>Applicant information</h2><p class="muted">Enter sample details and analyze the profile.</p>
+<form method="POST"><div class="grid">
+<label>Age<input type="number" name="age" min="18" max="100" required value="{{ values.age }}"></label>
+<label>Monthly income (₹)<input type="number" name="monthly_income" min="0" required value="{{ values.monthly_income }}"></label>
+<label>Loan amount (₹)<input type="number" name="loan_amount" min="0" required value="{{ values.loan_amount }}"></label>
+<label>Existing debt (₹)<input type="number" name="existing_debt" min="0" required value="{{ values.existing_debt }}"></label>
+<label>Employment years<input type="number" step="0.1" name="employment_years" min="0" required value="{{ values.employment_years }}"></label>
+<label>Late payment count<input type="number" name="payment_delays" min="0" max="30" required value="{{ values.payment_delays }}"></label>
+<label>Credit history years<input type="number" step="0.1" name="credit_history_years" min="0" required value="{{ values.credit_history_years }}"></label>
+<label>Savings balance (₹)<input type="number" name="savings_balance" min="0" required value="{{ values.savings_balance }}"></label>
+<label>Existing loans<input type="number" name="existing_loans" min="0" max="20" required value="{{ values.existing_loans }}"></label>
+<label>Employment type<select name="employment_type">
+<option {% if values.employment_type=='Salaried' %}selected{% endif %}>Salaried</option>
+<option {% if values.employment_type=='Self-employed' %}selected{% endif %}>Self-employed</option>
+<option {% if values.employment_type=='Contract' %}selected{% endif %}>Contract</option>
+</select></label></div><button type="submit">Analyze Credit Profile</button></form>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}</section>
+<aside class="card"><h2>Prediction result</h2>
+{% if result %}<div class="pill {{ 'good' if result.good else 'risk' }}">{{ result.label }}</div>
+<div class="score">{{ result.probability }}<small>%</small></div>
+<p class="muted">Estimated probability of the Good Credit class.</p>
+<p class="muted">Estimated profile: <b>{{ result.risk }} risk</b></p>
+{% else %}<div class="empty">◎</div><p class="muted">Submit the form to see the prediction.</p>{% endif %}
+<div class="notice"><b>Important:</b> This is an educational model trained on synthetic data, not a real credit score. Never use it to approve or reject loans.</div></aside>
+</main>
+{% if metrics %}<section class="card metrics"><h2>Model evaluation</h2>
+<p class="muted">Best model: <b>{{ metrics.best_model }}</b> · Test records: {{ metrics.test_rows }}</p>
+<div class="scroll"><table><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>
+{% for name,s in metrics.results.items() %}<tr><td>{{ name }}</td><td>{{ (s.accuracy*100)|round(1) }}%</td><td>{{ (s.precision*100)|round(1) }}%</td><td>{{ (s.recall*100)|round(1) }}%</td><td>{{ (s.f1_score*100)|round(1) }}%</td><td>{{ s.roc_auc }}</td></tr>{% endfor %}</table></div>
+<div class="charts"><img src="{{ url_for('static',filename='confusion_matrix.png') }}" alt="Confusion matrix">
+<img src="{{ url_for('static',filename='roc_curve.png') }}" alt="ROC curve"></div></section>{% endif %}
+<footer>CodeAlpha Machine Learning Internship · Learning project</footer></body></html>
